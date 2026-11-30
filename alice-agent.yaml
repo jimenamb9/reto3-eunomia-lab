@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: agent, namespace: alice}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: agent}}
+  template:
+    metadata: {labels: {app: agent}}
+    spec:
+      initContainers:
+        - name: seed
+          image: busybox:1.36
+          command: ["sh","-c","mkdir -p /vault/secrets /vault/config /vault/data && cp /seed/* /vault/secrets/ && chmod -R 777 /vault"]
+          volumeMounts: [{name: seed, mountPath: /seed}, {name: vault, mountPath: /vault}]
+        - name: setup
+          image: quay.io/eunomia_upm/ds-agent:v0.4.0
+          args: ["setup","-e","/app/static/config/agent.yaml"]
+          envFrom: [{configMapRef: {name: core-env}}]
+          volumeMounts:
+            - {name: cfg, mountPath: /app/static/config}
+            - {name: specs, mountPath: /app/static/specs/openapi}
+            - {name: policies, mountPath: /app/static/policy_templates}
+            - {name: vault, mountPath: /app/vault}
+      containers:
+        - name: agent
+          image: quay.io/eunomia_upm/ds-agent:v0.4.0
+          args: ["start","-e","/app/static/config/agent.yaml"]
+          envFrom: [{configMapRef: {name: core-env}}]
+          env: [{name: RUST_BACKTRACE, value: "1"}]
+          ports: [{containerPort: 30601}]
+          readinessProbe:
+            httpGet: {path: /api/v1/readiness, port: 30601}
+            periodSeconds: 5
+            failureThreshold: 30
+          volumeMounts:
+            - {name: cfg, mountPath: /app/static/config}
+            - {name: specs, mountPath: /app/static/specs/openapi}
+            - {name: policies, mountPath: /app/static/policy_templates}
+            - {name: vault, mountPath: /app/vault}
+      volumes:
+        - {name: seed, secret: {secretName: agent-vault-seed}}
+        - {name: cfg, secret: {secretName: agent-config}}
+        - {name: specs, configMap: {name: specs-openapi}}
+        - {name: policies, configMap: {name: policy-templates}}
+        - {name: vault, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: agent, namespace: alice}
+spec:
+  selector: {app: agent}
+  publishNotReadyAddresses: true
+  type: NodePort
+  ports: [{port: 30601, targetPort: 30601, nodePort: 30601}]

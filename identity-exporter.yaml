@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: identity-exporter-code, namespace: monitoring}
+data:
+  exporter.py: |
+    import time, threading, urllib.request, psycopg
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    AGENTS = {"alice": 30601, "bob": 30602}
+    U = P = D = "eunomia_agent"
+    cache = ""
+    def probe(url):
+        t = time.time()
+        try:
+            urllib.request.urlopen(url, timeout=3).read()
+            return 1, time.time() - t
+        except Exception:
+            return 0, time.time() - t
+    def collect():
+        out = []
+        for a, port in AGENTS.items():
+            for name, url in (("readiness", f"http://agent.{a}.svc.cluster.local:{port}/api/v1/readiness"),
+                              ("did", f"http://agent.{a}.svc.cluster.local:{port}/.well-known/did.json"),
+                              ("wallet", f"http://wallet.{a}.svc.cluster.local:7001/readiness")):
+                up, s = probe(url)
+                out.append(f'agent_http_up{{agent="{a}",endpoint="{name}"}} {up}')
+                out.append(f'agent_http_seconds{{agent="{a}",endpoint="{name}"}} {s:.4f}')
+            t = time.time()
+            try:
+                with psycopg.connect(host=f"db.{a}.svc.cluster.local", user=U, password=P, dbname=D, connect_timeout=3) as c:
+                    for tbl in ("keys", "dids", "vcs"):
+                        n = c.execute(f"select count(*) from {tbl}").fetchone()[0]
+                        out.append(f'identity_store_rows{{agent="{a}",table="{tbl}"}} {n}')
+                out.append(f'identity_store_up{{agent="{a}"}} 1')
+                out.append(f'identity_store_query_seconds{{agent="{a}"}} {time.time() - t:.4f}')
+            except Exception:
+                out.append(f'identity_store_up{{agent="{a}"}} 0')
+        return "\n".join(out) + "\n"
+    def loop():
+        global cache
+        while True:
+            try:
+                cache = collect()
+            except Exception:
+                pass
+            time.sleep(5)
+    threading.Thread(target=loop, daemon=True).start()
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; version=0.0.4")
+            self.end_headers()
+            self.wfile.write(cache.encode())
+        def log_message(self, *a):
+            pass
+    HTTPServer(("", 9100), H).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: identity-exporter, namespace: monitoring}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: identity-exporter}}
+  template:
+    metadata: {labels: {app: identity-exporter}}
+    spec:
+      containers:
+        - name: exporter
+          image: python:3.12-slim
+          command: ["sh", "-c", "PIP_ROOT_USER_ACTION=ignore pip install -q 'psycopg[binary]==3.2.3' && exec python /app/exporter.py"]
+          ports: [{containerPort: 9100, name: metrics}]
+          readinessProbe: {tcpSocket: {port: 9100}, initialDelaySeconds: 20, periodSeconds: 5, failureThreshold: 30}
+          volumeMounts: [{name: code, mountPath: /app}]
+      volumes:
+        - {name: code, configMap: {name: identity-exporter-code}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: identity-exporter, namespace: monitoring, labels: {app: identity-exporter}}
+spec:
+  selector: {app: identity-exporter}
+  ports: [{name: metrics, port: 9100}]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: identity-exporter, namespace: monitoring}
+spec:
+  selector: {matchLabels: {app: identity-exporter}}
+  endpoints: [{port: metrics, interval: 10s}]

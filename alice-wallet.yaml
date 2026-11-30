@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wallet
+  namespace: alice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wallet
+  template:
+    metadata:
+      labels:
+        app: wallet
+    spec:
+      initContainers:
+        - name: seed
+          image: busybox:1.36
+          command: ["sh", "-c", "cp /seed/* /vault/ && chmod -R 777 /vault"]
+          volumeMounts:
+            - {name: seed, mountPath: /seed}
+            - {name: vault, mountPath: /vault}
+        - name: setup
+          image: quay.io/eunomia_upm/fafnir-wallet:v0.2.0
+          args: ["setup", "--env-file", "/app/static/fafnir/config.yaml"]
+          envFrom:
+            - configMapRef: {name: fafnir-env}
+          volumeMounts:
+            - {name: cfg, mountPath: /app/static/fafnir/config.yaml, subPath: fafnir.yaml}
+            - {name: vault, mountPath: /app/vault/secrets}
+      containers:
+        - name: wallet
+          image: quay.io/eunomia_upm/fafnir-wallet:v0.2.0
+          args: ["start", "--env-file", "/app/static/fafnir/config.yaml"]
+          envFrom:
+            - configMapRef: {name: fafnir-env}
+          ports:
+            - containerPort: 7001
+          readinessProbe:
+            httpGet: {path: /readiness, port: 7001}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: cfg, mountPath: /app/static/fafnir/config.yaml, subPath: fafnir.yaml}
+            - {name: vault, mountPath: /app/vault/secrets}
+      volumes:
+        - name: seed
+          secret: {secretName: wallet-db-seed}
+        - name: cfg
+          configMap: {name: fafnir-config}
+        - name: vault
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wallet
+  namespace: alice
+spec:
+  selector:
+    app: wallet
+  ports:
+    - port: 7001

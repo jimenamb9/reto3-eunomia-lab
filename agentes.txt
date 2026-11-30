@@ -1,0 +1,5 @@
+# nombre puerto cluster
+alice 30601 eunomia
+bob 30602 eunomia
+carol 30603 region-b
+dave 30604 region-c

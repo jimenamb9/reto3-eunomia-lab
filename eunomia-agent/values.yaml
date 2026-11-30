@@ -1,0 +1,16 @@
+images:
+  agent: quay.io/eunomia_upm/ds-agent:v0.4.0
+  wallet: quay.io/eunomia_upm/fafnir-wallet:v0.2.0
+  postgres: postgres:18
+  redis: redis:8-alpine
+db:
+  user: eunomia_agent
+  password: eunomia_agent
+  name: eunomia_agent
+  storage: 1Gi
+redis:
+  password: ds_core_agent_redis
+agent:
+  port: 30602
+network:
+  hostGateway: 172.22.0.1

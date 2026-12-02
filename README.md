@@ -122,3 +122,11 @@ Operador de espacios de datos gestionado: cuota por participante y región, con 
 - **Vault** con auto-unseal para las claves; **Ingress con TLS** y DNS; **NetworkPolicy**; copias de seguridad; GitOps.
 - Separar plano de control y plano de datos en despliegues distintos (hoy el plano de datos vive dentro del agente).
 - Empaquetado portable (`devcontainer.json`) y prueba desde cero.
+
+## Enlaces
+
+- Repo del laboratorio (este): https://github.com/jimenamb9/reto3-eunomia-lab
+- Copia en el repo de Eunomia (rama `reto3-lab`, carpeta `lab-eunomia`): https://github.com/jimenamb9/eunomia-deployment/tree/reto3-lab
+- Repo original de Eunomia (UPM), necesario para el CLI `./eunomia`, la authority y la fábrica: https://github.com/EunomiaUPM/eunomia-deployment
+
+> Hackathon Economía del Dato (ETSIT-UPM + Gaia-X España), Reto 3. Es un escenario de simulación; no se ha reproducido desde cero en un entorno vacío.

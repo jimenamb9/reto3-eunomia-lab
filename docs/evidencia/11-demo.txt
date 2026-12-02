@@ -1,0 +1,38 @@
+
+== 1. Estado declarado: 4 participantes en 3 clusteres
+agente   cluster    pods   creds   did      
+alice    eunomia    4/4    3/3     68002bb5 
+bob      eunomia    4/4    3/3     05c3c1fc 
+carol    region-b   4/4    3/3     c29717d0 
+dave     region-c   4/4    3/3     cd6371b2 
+
+== 2. Infraestructura como codigo: Terraform compara lo declarado con lo real
+No changes. Your infrastructure matches the configuration.
+
+== 3. ROMPEMOS: matamos base de datos, agente y wallet de Bob
+
+== 4. Mientras tanto, el asistente diagnostica
+== Asistente de operaciones (14:48)
+agente   cluster    pods   creds   did      
+alice    eunomia    4/4    3/3     68002bb5 
+bob      eunomia    5/4    3/3     05c3c1fc 
+carol    region-b   4/4    3/3     c29717d0 
+dave     region-c   4/4    3/3     cd6371b2 
+
+! eunomia: pods no sanos (Kubernetes los recrea solo):
+bob                  agent-75c9f556bc-wcnsq                                 1/1   Terminating   0             
+! bob (eunomia): pods 5/4. Espera 1-2 min; si sigue: /home/vscode/lab/ops.sh aplicar
+
+== 5. AHORA: pestana de Grafana (estado y latencia de identidad)
+
+== 6. Esperando a que termine la recuperacion...
+== ANTES ==  identidad=05c3c1fcac46  credenciales=3  filas_de_prueba=9
+base de datos lista en 1 s
+agente responde: OK
+agente listo en 31 s
+identidad: MISMA (05c3c1fcac46)
+credenciales: 3 (antes: 3)
+wallet lista en 31 s
+agente responde: OK  | credenciales: 3
+
+== FIN

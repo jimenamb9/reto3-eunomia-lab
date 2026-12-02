@@ -65,13 +65,13 @@ El código está en esta carpeta (`lab/`): **Terraform y Helm son los que dejan 
 | Base de datos | 3 s | filas de prueba intactas |
 | Agente | 31 s | misma identidad y 3 credenciales |
 | Wallet | 31 s | 3 credenciales, el agente responde |
-| Región entera (parar y arrancar el nodo) | 64 s | misma IP y mismo DID |
+| Región entera (parar y arrancar el nodo) | 64 s | misma IP y mismo DID (solo parando el nodo; reiniciar todo el Codespace cambia las IPs, ver más abajo).
 
 El agente vacía Redis y lo repuebla desde Postgres al arrancar; por eso el estado vive en la base de datos y no en el pod. Tras reiniciar un agente conviene esperar unos 30 s antes de negociar (ventana de calentamiento de la caché; hipótesis, no confirmada).
 
 ## 7. Observabilidad
 
-- **identity-exporter** (Python, `psycopg`): mide la base de datos de identidad de cada participante (latencia y estado).
+- **identity-exporter** (Python, `psycopg`): mide la base de datos de identidad de alice y bob (los dos que muestra el panel) (latencia y estado).
 - **Prometheus** lo recoge con un `ServiceMonitor` (intervalo por defecto de kube-prometheus-stack, a confirmar en `monitoring-values.yaml`).
 - **Grafana** dibuja `dashboard.json`. Se abre con `./ops.sh panel` en http://localhost:13000.
 - Detalle técnico: Prometheus renombra la etiqueta `endpoint` a `exported_endpoint`; las consultas del dashboard filtran por `exported_endpoint`.
@@ -133,22 +133,35 @@ Operador de espacios de datos gestionado: cuota por participante y región, con 
 
 ## Tras reiniciar el Codespace (limitación conocida)
 
-Los nodos kind son contenedores Docker y Docker reparte sus IPs por orden de arranque. Tras parar y arrancar el Codespace el 2 dic 2026 las IPs cambiaron (eunomia 172.22.0.2 a .5, region-b .5 a .2, region-c a .4) y cada agente seguía anunciando su IP antigua.
+Los nodos kind son contenedores Docker y Docker reparte sus IPs por orden de arranque. Tras parar y arrancar el Codespace las IPs cambian (el 2 dic 2026 ocurrió dos veces, con IPs distintas cada vez: p. ej. el nodo eunomia pasó de 172.22.0.2 a .5 y luego a .4) y cada agente sigue anunciando y usando su IP antigua.
 
-Síntomas: agentes en CrashLoopBackOff con `Connection refused` en `GET /api/v1/mates/myself`; `./eunomia ls` con los remotos en `not ready`; pruebas que fallan con 502 / "Network error".
+Síntomas: agentes en CrashLoopBackOff con `Connection refused` en `GET /api/v1/mates/myself` (al arrancar, el agente se llama a sí mismo en su dirección anunciada); `./eunomia ls` con los remotos en `not ready`; pruebas que fallan con 502 / "Network error"; `ops.sh estado` en 3/4 pods y 0/3 credenciales.
 
-Causa: el diseño anuncia IP del nodo + NodePort, y esa IP queda guardada en la configuración del agente, en los remotos del CLI (`instances/<n>k8s/instance.env`) y en las tablas `participants`, `dids`, `catalog_data_services` y `connector_instances` de la base de cada agente.
+Causa: el diseño anuncia IP del nodo + NodePort y esa IP queda guardada en tres sitios:
 
-Recuperación (probada una vez, el 2 dic 2026):
+1. Los remotos del CLI (`instances/<n>k8s/instance.env`).
+2. El Secret `agent-config` (`agent.yaml`) de cada agente: el agente reescribe su propia dirección con ella al arrancar.
+3. Las tablas `participants`, `dids`, `catalog_data_services` y `connector_instances` de la base de cada agente.
 
-    ./ops.sh aplicar        # redespliega con la IP actual los agentes que lo necesitan
-    ./sincronizar.sh        # actualiza la URL de los remotos del CLI
-    ./sincronizar-db.sh     # corrige direcciones en las BD (con copia en respaldo/) y reinicia los agentes
-    ./ops.sh estado         # 4/4 pods y 3/3 credenciales
+Recuperación (comprobada el 2 dic 2026: tras el segundo reinicio con los tres pasos por separado, y después con `recuperar.sh`):
+
+    ./recuperar.sh               # encadena sincronizar.sh, sincronizar-config.sh y sincronizar-db.sh; ~3 min
     ./ops.sh prueba carol bob
 
-Resultado tras la recuperación: los tres intercambios entre regiones pasan (`END-TO-END TEST PASSED`); salidas en `docs/evidencia/`.
+`sincronizar-config.sh` guarda una copia del `agent.yaml` fuera del repo (`~/respaldo-config`) y no toca un Secret que tenga más de una IP distinta. `sincronizar-db.sh` copia antes cada base en `respaldo/`. Resultado: 4/4 pods, 3/3 credenciales y `END-TO-END TEST PASSED`.
 
-Sin explicar: alice y bob se recuperaron aunque `aplicar` los saltó (`ya esta`); y el resumen de DID de `ops.sh estado` cambió en los cuatro tras sincronizar. No se ha investigado.
+Observación (hipótesis, no verificada): el resumen de DID de `ops.sh estado` cambia cuando cambian las IPs y no cuando se repite la recuperación sin cambios; seguramente es un hash del documento DID, que incluye la dirección del servicio.
 
-Siguiente paso (no probado): anunciar el nombre del contenedor en lugar de la IP, o fijar las IPs de los nodos, para que un reinicio no invalide las direcciones.
+Mejora posible (no probada): anunciar el nombre del contenedor en lugar de la IP, o fijar las IPs de los nodos, para que un reinicio no invalide las direcciones.
+
+## Capturas y salida de la demo
+
+Panel de resiliencia de Eunomia en Grafana: estado del agente, del almacén de identidades y de la wallet de cada participante, latencias de la API y de las consultas al almacén, y pods listos. La caída puntual de un pod hacia las 17:03 y su vuelta a 1 ilustran la autorrecuperación.
+
+![Panel de Grafana](docs/grafana.png)
+
+Captura del panel durante una recuperación (algunas series aparecen como CAIDO):
+
+![Panel de Grafana durante una recuperación](docs/grafana_selfrecovery.png)
+
+La salida completa de una ejecución de `./demo.sh` (2 dic 2026) está en `docs/evidencia/11-demo.txt`. En ella: base de datos de vuelta en 1 s, agente y wallet en 31 s, con la misma identidad y las 3 credenciales antes y después de matar sus componentes.

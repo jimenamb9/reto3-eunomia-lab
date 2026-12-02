@@ -29,4 +29,4 @@ Otra ruta para el repo de Eunomia: `REPO=/ruta ./up.sh`. Para declarar un partic
 `docs/evidencia/` contiene las salidas reales capturadas con `evidencia.sh`. La descripción completa y los problemas encontrados están en `README_ESPECIFICACIONES.md`.
 
 ## Si se ha reiniciado el Codespace
-Las IPs de los nodos pueden cambiar y hay que resincronizarlas. Ver la sección "Tras reiniciar el Codespace" de `README.md`: `./ops.sh aplicar`, `./sincronizar.sh`, `./sincronizar-db.sh`.
+Las IPs de los nodos pueden cambiar y hay que resincronizarlas: ejecuta `./recuperar.sh` (ver la sección "Tras reiniciar el Codespace" de `README.md`).

@@ -1,0 +1,61 @@
+# 2026-12-02T12:00:32+00:00
+# $ bash -c for c in kind-eunomia kind-region-b kind-region-c; do echo "== $c"; kubectl --context $c get pods -A; done
+== kind-eunomia
+NAMESPACE            NAME                                                   READY   STATUS    RESTARTS       AGE
+alice                agent-79c686c4b9-xj4fj                                 1/1     Running   0              3m57s
+alice                db-0                                                   1/1     Running   5 (82m ago)    2d12h
+alice                redis-54fd958fb5-gvlss                                 1/1     Running   5 (82m ago)    2d11h
+alice                wallet-795d956b9-9545w                                 1/1     Running   5 (82m ago)    2d12h
+bob                  agent-cfdcbc4fb-fxnnw                                  1/1     Running   0              3m56s
+bob                  db-0                                                   1/1     Running   2 (82m ago)    43h
+bob                  redis-6b69887b74-9wdcn                                 1/1     Running   5 (82m ago)    2d11h
+bob                  wallet-6c98444fc6-m6tmn                                1/1     Running   2 (82m ago)    43h
+default              pg-0                                                   1/1     Running   10 (82m ago)   5d23h
+default              web-8c5bf6cc8-46nzp                                    1/1     Running   10 (82m ago)   6d
+default              web-8c5bf6cc8-hnbs6                                    1/1     Running   10 (82m ago)   6d
+default              web-8c5bf6cc8-rl587                                    1/1     Running   10 (82m ago)   6d
+default              web-8c5bf6cc8-xmjvp                                    1/1     Running   10 (82m ago)   6d
+kube-system          coredns-668d6bf9bc-cs2gd                               1/1     Running   10 (82m ago)   6d
+kube-system          coredns-668d6bf9bc-dz8ps                               1/1     Running   10 (82m ago)   6d
+kube-system          etcd-eunomia-control-plane                             1/1     Running   0              81m
+kube-system          kindnet-l4bm6                                          1/1     Running   10 (82m ago)   6d
+kube-system          kube-apiserver-eunomia-control-plane                   1/1     Running   0              81m
+kube-system          kube-controller-manager-eunomia-control-plane          1/1     Running   11 (82m ago)   6d
+kube-system          kube-proxy-6j8f4                                       1/1     Running   10 (82m ago)   6d
+kube-system          kube-scheduler-eunomia-control-plane                   1/1     Running   11 (82m ago)   6d
+local-path-storage   local-path-provisioner-7dc846544d-bbkmd                1/1     Running   18 (79m ago)   6d
+monitoring           identity-exporter-5747ff4c9b-rtwjl                     1/1     Running   5 (82m ago)    2d13h
+monitoring           monitoring-grafana-6bbb784f44-grjdb                    3/3     Running   15 (82m ago)   2d13h
+monitoring           monitoring-kube-prometheus-operator-7865584c79-zmgvk   1/1     Running   10 (79m ago)   2d13h
+monitoring           monitoring-kube-state-metrics-76cf67545f-5kwfd         1/1     Running   9 (80m ago)    2d13h
+monitoring           prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running   10 (82m ago)   2d13h
+== kind-region-b
+NAMESPACE            NAME                                             READY   STATUS    RESTARTS      AGE
+carol                agent-87f894f4d-69rvm                            1/1     Running   0             3m54s
+carol                db-0                                             1/1     Running   3 (82m ago)   46h
+carol                redis-6b69887b74-lbpvt                           1/1     Running   3 (82m ago)   46h
+carol                wallet-ff746c74d-k5w47                           1/1     Running   3 (82m ago)   46h
+kube-system          coredns-668d6bf9bc-zddj8                         1/1     Running   3 (82m ago)   46h
+kube-system          coredns-668d6bf9bc-zhv9b                         1/1     Running   3 (82m ago)   46h
+kube-system          etcd-region-b-control-plane                      1/1     Running   0             81m
+kube-system          kindnet-zlj4h                                    1/1     Running   3 (82m ago)   46h
+kube-system          kube-apiserver-region-b-control-plane            1/1     Running   0             81m
+kube-system          kube-controller-manager-region-b-control-plane   1/1     Running   3 (82m ago)   46h
+kube-system          kube-proxy-c2tgc                                 1/1     Running   3 (82m ago)   46h
+kube-system          kube-scheduler-region-b-control-plane            1/1     Running   3 (82m ago)   46h
+local-path-storage   local-path-provisioner-7dc846544d-dv8nh          1/1     Running   6 (80m ago)   46h
+== kind-region-c
+NAMESPACE            NAME                                             READY   STATUS    RESTARTS      AGE
+dave                 agent-5f8c75768c-7wjcm                           1/1     Running   0             3m53s
+dave                 db-0                                             1/1     Running   2 (82m ago)   46h
+dave                 redis-6b69887b74-nklbx                           1/1     Running   2 (82m ago)   46h
+dave                 wallet-656d99fc88-vp4z7                          1/1     Running   2 (82m ago)   46h
+kube-system          coredns-668d6bf9bc-kdgnk                         1/1     Running   2 (82m ago)   46h
+kube-system          coredns-668d6bf9bc-qvsfm                         1/1     Running   2 (82m ago)   46h
+kube-system          etcd-region-c-control-plane                      1/1     Running   0             81m
+kube-system          kindnet-cr6bx                                    1/1     Running   2 (82m ago)   46h
+kube-system          kube-apiserver-region-c-control-plane            1/1     Running   0             81m
+kube-system          kube-controller-manager-region-c-control-plane   1/1     Running   2 (82m ago)   46h
+kube-system          kube-proxy-4v4kp                                 1/1     Running   2 (82m ago)   46h
+kube-system          kube-scheduler-region-c-control-plane            1/1     Running   2 (82m ago)   46h
+local-path-storage   local-path-provisioner-7dc846544d-8f9rh          1/1     Running   4 (80m ago)   46h

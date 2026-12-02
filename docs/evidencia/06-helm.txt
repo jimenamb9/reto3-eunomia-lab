@@ -1,0 +1,12 @@
+# 2026-12-02T12:00:32+00:00
+# $ bash -c for c in kind-eunomia kind-region-b kind-region-c; do echo "== $c"; helm --kube-context $c list -A; done
+== kind-eunomia
+NAME      	NAMESPACE 	REVISION	UPDATED                                	STATUS  	CHART                       	APP VERSION
+bob       	bob       	4       	2026-12-02 11:31:04.531378666 +0000 UTC	deployed	eunomia-agent-0.1.0         	v0.4.0     
+monitoring	monitoring	1       	2026-11-29 22:05:34.242899805 +0000 UTC	deployed	kube-prometheus-stack-94.2.2	v0.95.2    
+== kind-region-b
+NAME 	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART              	APP VERSION
+carol	carol    	2       	2026-12-02 11:33:12.898767077 +0000 UTC	deployed	eunomia-agent-0.1.0	v0.4.0     
+== kind-region-c
+NAME	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART              	APP VERSION
+dave	dave     	2       	2026-12-02 11:37:16.323268991 +0000 UTC	deployed	eunomia-agent-0.1.0	v0.4.0     

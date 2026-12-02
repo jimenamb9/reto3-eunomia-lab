@@ -130,3 +130,25 @@ Operador de espacios de datos gestionado: cuota por participante y región, con 
 - Repo original de Eunomia (UPM), necesario para el CLI `./eunomia`, la authority y la fábrica: https://github.com/EunomiaUPM/eunomia-deployment
 
 > Hackathon Economía del Dato (ETSIT-UPM + Gaia-X España), Reto 3. Es un escenario de simulación; no se ha reproducido desde cero en un entorno vacío.
+
+## Tras reiniciar el Codespace (limitación conocida)
+
+Los nodos kind son contenedores Docker y Docker reparte sus IPs por orden de arranque. Tras parar y arrancar el Codespace el 2 dic 2026 las IPs cambiaron (eunomia 172.22.0.2 a .5, region-b .5 a .2, region-c a .4) y cada agente seguía anunciando su IP antigua.
+
+Síntomas: agentes en CrashLoopBackOff con `Connection refused` en `GET /api/v1/mates/myself`; `./eunomia ls` con los remotos en `not ready`; pruebas que fallan con 502 / "Network error".
+
+Causa: el diseño anuncia IP del nodo + NodePort, y esa IP queda guardada en la configuración del agente, en los remotos del CLI (`instances/<n>k8s/instance.env`) y en las tablas `participants`, `dids`, `catalog_data_services` y `connector_instances` de la base de cada agente.
+
+Recuperación (probada una vez, el 2 dic 2026):
+
+    ./ops.sh aplicar        # redespliega con la IP actual los agentes que lo necesitan
+    ./sincronizar.sh        # actualiza la URL de los remotos del CLI
+    ./sincronizar-db.sh     # corrige direcciones en las BD (con copia en respaldo/) y reinicia los agentes
+    ./ops.sh estado         # 4/4 pods y 3/3 credenciales
+    ./ops.sh prueba carol bob
+
+Resultado tras la recuperación: los tres intercambios entre regiones pasan (`END-TO-END TEST PASSED`); salidas en `docs/evidencia/`.
+
+Sin explicar: alice y bob se recuperaron aunque `aplicar` los saltó (`ya esta`); y el resumen de DID de `ops.sh estado` cambió en los cuatro tras sincronizar. No se ha investigado.
+
+Siguiente paso (no probado): anunciar el nombre del contenedor en lugar de la IP, o fijar las IPs de los nodos, para que un reinicio no invalide las direcciones.

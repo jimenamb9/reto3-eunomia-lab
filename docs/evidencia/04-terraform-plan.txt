@@ -1,0 +1,8 @@
+# 2026-12-02T12:00:31+00:00
+# $ bash -c cd '/home/vscode/lab/terraform' && terraform plan -no-color
+null_resource.laboratorio: Refreshing state... [id=2704152332343309928]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.

@@ -1,0 +1,7 @@
+# 2026-12-02T12:00:31+00:00
+# $ /home/vscode/lab/ops.sh estado
+agente   cluster    pods   creds   did      
+alice    eunomia    4/4    3/3     b95763d0 
+bob      eunomia    4/4    3/3     93d9eef9 
+carol    region-b   4/4    3/3     ca4f00fc 
+dave     region-c   4/4    3/3     e72eedaf 

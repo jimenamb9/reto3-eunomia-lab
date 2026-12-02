@@ -1,0 +1,9 @@
+# 2026-12-02T12:00:30+00:00
+# $ bash -c docker --version; kind --version; kubectl version --client; helm version --short; terraform version | head -1; openssl version
+Docker version 29.10.0-1, build fdd4b8e5da335e1d0d83d29af5045f57280cd694
+kind version 0.27.0
+Client Version: v1.37.3
+Kustomize Version: v5.8.1
+v3.22.1+gd6c1a0e
+Terraform v1.9.8
+OpenSSL 3.0.16 11 Feb 2025 (Library: OpenSSL 3.0.16 11 Feb 2025)

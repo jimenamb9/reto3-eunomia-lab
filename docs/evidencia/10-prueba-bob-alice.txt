@@ -1,0 +1,60 @@
+# 2026-12-02T12:00:38+00:00
+# $ /home/vscode/lab/ops.sh prueba bob alice
+
+Step 1 · bobk8s (consumer) and alicek8s (provider)
+bobk8s    DID: did:jwk:eyJlIjoiQVFBQiIsImt0eSI6IlJTQSIsIm4iOiIyMzZqWm1mUnRzVFFXa1BpV1ozUEJqUnlRVFlOazQ1a2NoMW5PZFJJYVQ5ejZtZ3ZBVVhUOE85a2E3TkNQMzFhUkZnVG5vb0JTUGhhcEJHQ2JtbTloVHZuWk9WaUlJYTVITGlGWEVBcVA0ZWFoUE1CVG9LcWFpMlRCLWVNdHZ2SFVFS3FoTmRsM0JrUm5fMnZqR01ycUN1QXJnTzl2OFdLRWZkUXpCc2FsSGtsaDczYWVyVEQ1S0VvWlRuLUJSNWl5YlVmMGJEcTFSUl9GMUhzTjhVOHBJcklyOXlqSXFzTGwtbF9OQlJZQjYxT0FPWUp1ZUZuWXRuWGJobF9qbTQyZkVuekdRQnF5aXVlTDNWQmZkVHdEdENwd0U5ODMyVkFxYlIyMlYyS0VHS2Uyc2liWEprUkRZTVBLN2lnQkxUeGU2cDlyOXdFYTRqZkNFc2ppakI1dncifQ
+alicek8s  DID: did:jwk:eyJlIjoiQVFBQiIsImt0eSI6IlJTQSIsIm4iOiJyYTdoOWx3UVg5OVJKWU9oZkdfY09FcDlFNHkxN2hxdlhHZnJ5aFV2b3RldExWRzF0NHpRX3JBUnNsNG1vRjlmODIyb2VMMlVwbDZQS2dxQ3pyTXd3Y0Yzc2FuUkxfekJNUkVMZDEyS0ZPdjlGNU8tR05BSXJ4TXdPcG9DSlNfTV9Pa1BRWkpZWVQzc1E3RzBSZ1lkQnBCMjFnZ1VsTDVkNVVMV2hwTmhTRkI0ZzJPUV9wbXVPNjFHZVAtWXJZT2NvdzFHWEk2TEdEVUFwN01yN0pNM3UxLUxYeUwyaEZLZUxQTk93LVliQ3F1WnpDYW0xUlNDbllsMnlwNGphcG1BUDc2UzFGNldqdlNhcDJicFA5MzdRRWpiYkpmNzc5ODdaQ1UwT043OW9ncGh0MjA4eDUzZmZ4U0VNMnB2MXJJZGg3MlJRZGhDS1RTeHBsU3Y2Nkd3UXcifQ
+bobk8s is logged in with alicek8s
+Consumer callback: http://172.22.0.5:30602/dsp/current
+
+Step 2 · Requesting the catalog of alicek8s
+Catalog returned 1 dataset(s)
+Dataset  : Factory Robots Dataset
+Target   : urn:dataset:da8ab40d-9aeb-4e3e-a18b-c5d6e7af6120
+Policy   : urn:odrl-policy:ecf25a13-c3b4-4a0b-a151-f5ebff5fc145
+Provider : http://172.22.0.5:30601/dsp/current
+Formats  : HTTP_PUSH, HTTP_PULL
+
+Step 3 · Contract negotiation
+  1/8 REQUESTED  consumerPid=urn:consumer-pid:3c3a748e-8f4f-4f04-8a22-f1c5c13478af providerPid=urn:provider-pid:c9ddc716-7ada-4aba-b618-ce51101decaf
+  2/8 OFFERED    (provider)
+  3/8 REQUESTED  (consumer)
+  4/8 OFFERED    (provider, final terms)
+  5/8 ACCEPTED   (consumer)
+  6/8 AGREED     (provider)
+  7/8 VERIFIED   (consumer)
+  8/8 FINALIZED  agreement=urn:agreement:6911be81-dc14-4dc2-84a7-9863eb07f0aa
+
+Step 4 · Pull transfer
+  REQUESTED  consumerPid=urn:consumer-pid:c0aa927f-1333-4a28-8a9f-03a12b2429b9 providerPid=urn:provider-pid:56ea347f-e621-4b3d-a365-1f80fd7e4b4a
+  STARTED    (provider)
+      dataplane: http://172.22.0.5:30601/dataplane/proxy/urn:dataplane-transfer:212372d1-252a-4c3b-bcbe-9d9bb5efb870
+
+Step 5 · Pulling the robots through the dataplane proxy
+GET http://172.22.0.5:30601/dataplane/proxy/urn:dataplane-transfer:212372d1-252a-4c3b-bcbe-9d9bb5efb870
+Dataplane proxy -> HTTP 200, 5 robot(s), 8685 bytes
+      first robot: Helix (M-20iD/25, Line A)
+      http://127.0.0.1:1210/robots/ without a token -> 401: the provider added the token
+
+Step 6 · Suspend and resume
+  SUSPENDED  (consumer)
+  STARTED    (consumer, resumed)
+  COMPLETED  (provider)
+
+Step 7 · Push transfer: robot events to a local endpoint
+Listening on :1290, the consumer pushes to http://host.docker.internal:1290/events
+  REQUESTED  consumerPid=urn:consumer-pid:d1e8d804-8af3-4328-accb-9eff419564f4 providerPid=urn:provider-pid:bdf14901-2af4-489a-9303-1ae68d6141b2
+  STARTED    (provider)
+  COMPLETED  (provider)
+  event received: robot_energy_usage = 57.37  (2026-12-02T00:00:00Z)
+
+============================================================
+END-TO-END TEST PASSED
+  Consumer   : bobk8s
+  Provider   : alicek8s
+  Dataset    : Factory Robots Dataset
+  Agreement  : urn:agreement:6911be81-dc14-4dc2-84a7-9863eb07f0aa
+  Pull       : urn:consumer-pid:c0aa927f-1333-4a28-8a9f-03a12b2429b9 / urn:provider-pid:56ea347f-e621-4b3d-a365-1f80fd7e4b4a
+  Push event : robot_energy_usage = 57.37  (2026-12-02T00:00:00Z)
+
+============================================================

@@ -1,0 +1,30 @@
+# 2026-12-02T12:00:32+00:00
+# $ docker ps --format table {{.Names}}\t{{.Status}}\t{{.Ports}}
+NAMES                         STATUS                       PORTS
+eunomia-dave                  Up About an hour (healthy)   0.0.0.0:1604->1604/tcp, [::]:1604->1604/tcp
+eunomia-dave-wallet           Up About an hour (healthy)   7001/tcp
+eunomia-dave-db               Up About an hour (healthy)   0.0.0.0:15404->5432/tcp, [::]:15404->5432/tcp
+eunomia-dave-redis            Up About an hour             6379/tcp
+region-c-control-plane        Up About an hour             127.0.0.1:40189->6443/tcp
+eunomia-carol                 Up About an hour (healthy)   0.0.0.0:1603->1603/tcp, [::]:1603->1603/tcp
+eunomia-carol-wallet          Up About an hour (healthy)   7001/tcp
+eunomia-carol-db              Up About an hour (healthy)   0.0.0.0:15403->5432/tcp, [::]:15403->5432/tcp
+eunomia-carol-redis           Up About an hour             6379/tcp
+region-b-control-plane        Up About an hour             127.0.0.1:45687->6443/tcp
+eunomia-control-plane         Up About an hour             127.0.0.1:38741->6443/tcp
+eunomia-factory-static-api    Up About an hour (healthy)   8082/tcp, 0.0.0.0:1210->8081/tcp, [::]:1210->8081/tcp
+eunomia-factory-dynamic-api   Up About an hour (healthy)   8081/tcp, 0.0.0.0:1220->8082/tcp, [::]:1220->8082/tcp
+eunomia-factory-keycloak      Up About an hour (healthy)   8443/tcp, 9000/tcp, 0.0.0.0:1230->8080/tcp, [::]:1230->8080/tcp
+eunomia-factory-keycloak-db   Up About an hour (healthy)   5432/tcp
+eunomia-factory-db            Up About an hour (healthy)   5432/tcp
+eunomia-bob                   Up About an hour (healthy)   0.0.0.0:1602->1602/tcp, [::]:1602->1602/tcp
+eunomia-bob-wallet            Up About an hour (healthy)   7001/tcp
+eunomia-bob-db                Up About an hour (healthy)   0.0.0.0:15402->5432/tcp, [::]:15402->5432/tcp
+eunomia-bob-redis             Up About an hour             6379/tcp
+eunomia-alice                 Up About an hour (healthy)   0.0.0.0:1601->1601/tcp, [::]:1601->1601/tcp
+eunomia-alice-wallet          Up About an hour (healthy)   7001/tcp
+eunomia-alice-db              Up About an hour (healthy)   0.0.0.0:15401->5432/tcp, [::]:15401->5432/tcp
+eunomia-alice-redis           Up About an hour             6379/tcp
+eunomia-authority             Up About an hour (healthy)   1500/tcp, 0.0.0.0:1600->1600/tcp, [::]:1600->1600/tcp
+eunomia-authority-wallet      Up About an hour (healthy)   7001/tcp
+eunomia-authority-db          Up About an hour (healthy)   0.0.0.0:15400->5432/tcp, [::]:15400->5432/tcp

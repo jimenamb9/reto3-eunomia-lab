@@ -1,0 +1,7 @@
+# 2026-12-02T12:00:31+00:00
+# $ cat /home/vscode/lab/agentes.txt
+# nombre puerto cluster
+alice 30601 eunomia
+bob 30602 eunomia
+carol 30603 region-b
+dave 30604 region-c
